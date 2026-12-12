@@ -8,16 +8,19 @@
     "start": "node server.js",
     "dev": "node server.js",
     "test": "cross-env NODE_OPTIONS=--no-experimental-webstorage vitest run",
-    "test:watch": "cross-env NODE_OPTIONS=--no-experimental-webstorage vitest"
+    "test:watch": "cross-env NODE_OPTIONS=--no-experimental-webstorage vitest",
+    "test:e2e": "cypress run"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
     "cors": "^2.8.5",
+    "cypress": "^16.5.1",
     "express": "^4.19.2"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^2.1.9",
     "cross-env": "^7.0.3",
     "jsdom": "^25.0.1",
     "vitest": "^2.1.9"
