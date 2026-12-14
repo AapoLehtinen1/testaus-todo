@@ -50,41 +50,75 @@ const emptyState = /** @type {HTMLElement} */ (
 // State
 let tasks = loadTasks();
 
+let currentFilter = 'all';
+
+const filterButtons = document.querySelectorAll('[data-filter]');
+
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    currentFilter = button.dataset.filter;
+
+    render();
+  });
+});
+
 // Render
+
 function render() {
   list.innerHTML = '';
+
+  // Suodatetaan tehtävät valitun prioriteetin mukaan
+  const filteredTasks = sortTasks(tasks).filter((t) => {
+    if (currentFilter === 'all') {
+      return true;
+    }
+
+    return t.priority === currentFilter;
+  });
+
+  // Jos tehtäviä ei ole lainkaan
   if (!tasks.length) {
+    emptyState.textContent = 'No tasks yet. Add your first task above.';
     emptyState.style.display = 'block';
     return;
   }
+
+  // Jos valitulla prioriteetilla ei löydy tehtäviä
+  if (!filteredTasks.length) {
+    emptyState.textContent = 'No tasks found with this priority.';
+    emptyState.style.display = 'block';
+    return;
+  }
+
   emptyState.style.display = 'none';
 
-  sortTasks(tasks).forEach((t) => {
+  // Näytetään suodatetut tehtävät
+  filteredTasks.forEach((t) => {
     const li = document.createElement('li');
     li.className = 'task' + (t.completed ? ' done' : '');
     li.dataset.id = t.id;
     li.innerHTML = `
-					<div>
-						<div class="title">${escapeHtml(t.topic)}</div>
-						<div class="desc">${escapeHtml(t.description || '')}</div>
-					</div>
-					<div class="meta">
-						<span class="badge prio-${t.priority}">
-							<span class="dot"></span>
-							${t.priority.charAt(0).toUpperCase() + t.priority.slice(1)}
-						</span>
-					</div>
-					<div class="meta">
-						<span class="badge">${statusLabel(t.status)}</span>
-					</div>
-					<div class="controls">
-						<button data-action="edit" class="secondary">Edit</button>
-						<button data-action="complete" class="${t.completed ? 'secondary' : ''}">
-							${t.completed ? 'Undo' : 'Complete'}
-						</button>
-						<button data-action="delete" class="danger">Delete</button>
-					</div>
-				`;
+      <div>
+        <div class="title">${escapeHtml(t.topic)}</div>
+        <div class="desc">${escapeHtml(t.description || '')}</div>
+      </div>
+      <div class="meta">
+        <span class="badge prio-${t.priority}">
+          <span class="dot"></span>
+          ${t.priority.charAt(0).toUpperCase() + t.priority.slice(1)}
+        </span>
+      </div>
+      <div class="meta">
+        <span class="badge">${statusLabel(t.status)}</span>
+      </div>
+      <div class="controls">
+        <button data-action="edit" class="secondary">Edit</button>
+        <button data-action="complete" class="${t.completed ? 'secondary' : ''}">
+          ${t.completed ? 'Undo' : 'Complete'}
+        </button>
+        <button data-action="delete" class="danger">Delete</button>
+      </div>
+    `;
     list.appendChild(li);
   });
 }
